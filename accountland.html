@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Land | اکاونتلند</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:linear-gradient(180deg,#e3e9ff,#f4f6fd 420px) #f4f6fd;min-height:100vh;color:#14254e;line-height:1.8}
+header{padding:28px 16px;text-align:center;border-bottom:3px solid #304bce}
+header h1{font-size:28px}
+main{max-width:1000px;margin:auto;padding:16px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #cdd6f3;background:#fff;color:inherit;font:inherit;margin-bottom:16px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;border:1px solid #dfe6f8}
+.card:hover,.card:focus{border-color:#304bce}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.tile{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:linear-gradient(135deg,#304bce,#14254e);color:#fff;font-weight:bold;font-size:18px}
+.body{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body h2{font-size:17px}
+.body p{font-size:13px;color:#56648a}
+.price{margin-top:auto;color:#086855;font-weight:bold}
+.buy{background:#304bce;color:#fff;text-align:center;border-radius:8px;padding:6px;font-weight:bold}
+footer{text-align:center;padding:24px;color:#56648a}
+</style>
+</head>
+<body>
+<header><h1>Account Land</h1><p>خرید اکانت و بازی کنسول</p></header>
+<main>
+  <input id="q" type="search" placeholder="جستجوی بازی..." aria-label="جستجوی بازی">
+  <div id="list"></div>
+</main>
+<footer id="foot"></footer>
+
+<script src="games.js"></script>
+<script>
+const S = window.STORE || {games:[]};
+const GROUP_ID = S.groupId, SUPPORT_ID = S.supportId, PHONE = S.phone, GAMES = S.games;
+const list = document.getElementById("list");
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text) e.textContent = text;
+  return e;
+}
+function render(filter){
+  list.replaceChildren();
+  GAMES.filter(g => g.name.toLowerCase().includes(filter.trim().toLowerCase())).forEach(g => {
+    const a = el("a","card"); a.href = "https://ble.ir/" + String(g.groupId || GROUP_ID || "").replace("@","");
+    a.onclick = () => {
+      const msg = "سلام، می‌خواهم این بازی را بخرم:\n" + g.name + "\n" + g.info +
+        "\nقیمت: " + g.price;
+      if(navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+    };
+    const tile = el("div","tile",g.name); tile.dir = "ltr"; a.append(tile);
+    if(g.image){ const i = el("img"); i.alt = g.name; i.onload = () => tile.replaceWith(i); i.src = g.image; }
+    const b = el("div","body");
+    b.append(el("h2","",g.name), el("p","",g.info), el("p","","آیدی گروه: " + (g.groupId || GROUP_ID)), el("p","","مشاوره: " + (g.phone || PHONE)),
+      el("div","price", g.price),
+      el("div","buy","خرید"));
+    a.append(b); list.append(a);
+  });
+  if(!list.children.length) list.append(el("p","","بازی‌ای پیدا نشد."));
+}
+document.getElementById("q").addEventListener("input", e => render(e.target.value));
+document.getElementById("foot").textContent = "Account Land · مشاوره: " + PHONE;
+render("");
+</script>
+</body>
+</html>

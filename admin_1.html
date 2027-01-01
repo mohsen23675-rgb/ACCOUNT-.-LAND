@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Account Land | مدیریت</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f4f6fd;color:#14254e;max-width:700px;margin:auto;padding:16px;line-height:1.8}
+fieldset{background:#fff;border:1px solid #dfe6f8;border-radius:12px;margin:0 0 12px;padding:12px}
+label{display:block;font-size:13px}
+input{width:100%;padding:9px;border:1px solid #cdd6f3;border-radius:8px;font:inherit}
+button{font:inherit;padding:9px 16px;border:0;border-radius:8px;background:#304bce;color:#fff;cursor:pointer;margin:4px 0}
+button.del{background:#b3261e}
+</style>
+</head>
+<body>
+<h1>مدیریت Account Land</h1>
+<p>تغییر بدهید، «دانلود تغییرات» را بزنید و فایل games.js را روی هاست جایگزین کنید.</p>
+<div id="settings"></div>
+<div id="games"></div>
+<button id="add">+ بازی جدید</button>
+<button id="save">دانلود تغییرات</button>
+<script src="games.js"></script>
+<script>
+const S = window.STORE || {groupId:"",supportId:"",phone:"",games:[]};
+function field(box, obj, key, title){
+  const l = document.createElement("label"), i = document.createElement("input");
+  l.textContent = title; i.value = obj[key] || "";
+  i.oninput = () => obj[key] = i.value;
+  l.append(i); box.append(l);
+}
+function photo(box, g){
+  const l = document.createElement("label"), i = document.createElement("input"), v = document.createElement("img");
+  l.textContent = "عکس بازی"; i.type = "file"; i.accept = "image/*";
+  v.style.maxWidth = "160px"; v.style.display = g.image ? "block" : "none"; if(g.image) v.src = g.image;
+  i.onchange = () => {
+    const file = i.files[0]; if(!file) return;
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 600 / img.width), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      g.image = c.toDataURL("image/jpeg", 0.82); v.src = g.image; v.style.display = "block";
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => alert("این فایل عکس نیست.");
+    img.src = url;
+  };
+  l.append(i); box.append(l, v);
+}
+function draw(){
+  const top = document.getElementById("settings"), list = document.getElementById("games");
+  top.replaceChildren(); list.replaceChildren();
+  const f = document.createElement("fieldset");
+  field(f,S,"groupId","آیدی گروه"); field(f,S,"phone","شماره مشاوره");
+  top.append(f);
+  S.games.forEach((g,n) => {
+    const box = document.createElement("fieldset"), d = document.createElement("button");
+    field(box,g,"name","اسم بازی"); field(box,g,"info","مشخصات"); field(box,g,"price","قیمت"); field(box,g,"groupId","آیدی گروه (خالی = آیدی اصلی)"); field(box,g,"phone","شماره مشاوره (خالی = شمارهٔ اصلی)"); photo(box,g);
+    d.textContent = "حذف"; d.className = "del";
+    d.onclick = () => { if(confirm("این بازی حذف شود؟")){ S.games.splice(n,1); draw(); } };
+    box.append(d); list.append(box);
+  });
+}
+document.getElementById("add").onclick = () => { S.games.push({name:"",info:"",price:"",image:""}); draw(); };
+document.getElementById("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["window.STORE = " + JSON.stringify(S,null,2) + ";\n"],{type:"text/javascript"}));
+  a.download = "games.js"; a.click();
+};
+draw();
+</script>
+</body>
+</html>
